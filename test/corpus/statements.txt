@@ -1,0 +1,335 @@
+==================
+model, units, given, define and claim
+==================
+
+model  Hubbard dimer: superexchange by a Schrieffer-Wolff expansion
+
+units  U = 1
+given  Λ : open chain of 2 sites
+given  c↑, c↓ : fermion on vertices(Λ)
+given  U : energy
+given  t : small parameter
+
+define H₀ ≔ U Σ_i c↑†_i c↑_i c↓†_i c↓_i
+define V  ≔ − t Σ_i (c↑†_i c↑_{i+1} + c↑†_{i+1} c↑_i)
+
+claim  H₀ : Hermitian, local
+claim  [c↑†_i c↑_i, c↑†_i c↑_i] = 0
+
+expand H_eff ≔ pCUT of V around H₀ to O(t⁵)
+estimate (x_c, zν) from Δ by dlog-Padé in x
+compare H_eff with exact spectrum
+
+---
+
+(source_file
+  (model_statement
+    (model_title))
+  (units_statement
+    (unit_definition
+      (postfix_atom
+        (identifier))
+      (postfix_atom
+        (number))))
+  (given_statement
+    (postfix_atom
+      (identifier))
+    (type_description
+      (postfix_atom
+        (identifier))
+      (postfix_atom
+        (identifier))
+      (postfix_atom
+        (identifier))
+      (postfix_atom
+        (number))
+      (postfix_atom
+        (identifier))))
+  (given_statement
+    (postfix_atom
+      (identifier))
+    (postfix_atom
+      (identifier))
+    (type_description
+      (postfix_atom
+        (identifier))
+      (postfix_atom
+        (identifier))
+      (postfix_atom
+        (identifier))
+      (paren_group
+        (postfix_atom
+          (identifier)))))
+  (given_statement
+    (postfix_atom
+      (identifier))
+    (type_description
+      (postfix_atom
+        (identifier))))
+  (given_statement
+    (postfix_atom
+      (identifier))
+    (type_description
+      (postfix_atom
+        (identifier))
+      (postfix_atom
+        (identifier))))
+  (define_statement
+    (define_lhs
+      (postfix_atom
+        (identifier)
+        (subscript_run)))
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))))
+          (claim_factor
+            (aggregate_expression
+              (sum_operator)
+              (subscript_argument
+                (identifier))
+              (claim_term
+                (claim_factor
+                  (operand_atom
+                    (postfix_atom
+                      (identifier)
+                      (adjoint_marker)
+                      (subscript_argument
+                        (identifier)))))
+                (claim_factor
+                  (operand_atom
+                    (postfix_atom
+                      (identifier)
+                      (subscript_argument
+                        (identifier)))))
+                (claim_factor
+                  (operand_atom
+                    (postfix_atom
+                      (identifier)
+                      (adjoint_marker)
+                      (subscript_argument
+                        (identifier)))))
+                (claim_factor
+                  (operand_atom
+                    (postfix_atom
+                      (identifier)
+                      (subscript_argument
+                        (identifier))))))))))))
+  (define_statement
+    (define_lhs
+      (postfix_atom
+        (identifier)))
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (claim_factor
+              (operand_atom
+                (postfix_atom
+                  (identifier)))))
+          (claim_factor
+            (aggregate_expression
+              (sum_operator)
+              (subscript_argument
+                (identifier))
+              (claim_term
+                (claim_factor
+                  (operand_atom
+                    (paren_expr
+                      (postfix_atom
+                        (identifier)
+                        (adjoint_marker)
+                        (subscript_argument
+                          (identifier)))
+                      (additive_expression
+                        (postfix_atom
+                          (identifier)
+                          (subscript_argument
+                            (brace_group
+                              (postfix_atom
+                                (identifier))
+                              (postfix_atom
+                                (number)))))
+                        (postfix_atom
+                          (identifier)
+                          (adjoint_marker)
+                          (subscript_argument
+                            (brace_group
+                              (postfix_atom
+                                (identifier))
+                              (postfix_atom
+                                (number))))))
+                      (postfix_atom
+                        (identifier)
+                        (subscript_argument
+                          (identifier)))))))))))))
+  (claim_statement
+    (claim_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier)
+                (subscript_run))))))
+      (claim_predicate
+        (type_description
+          (postfix_atom
+            (identifier))
+          (postfix_atom
+            (identifier))))))
+  (claim_statement
+    (claim_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (comm_expr
+                (postfix_atom
+                  (identifier)
+                  (adjoint_marker)
+                  (subscript_argument
+                    (identifier)))
+                (postfix_atom
+                  (identifier)
+                  (subscript_argument
+                    (identifier)))
+                (postfix_atom
+                  (identifier)
+                  (adjoint_marker)
+                  (subscript_argument
+                    (identifier)))
+                (postfix_atom
+                  (identifier)
+                  (subscript_argument
+                    (identifier))))))))
+      (claim_predicate
+        (claim_expression
+          (claim_term
+            (claim_factor
+              (operand_atom
+                (postfix_atom
+                  (number)))))))))
+  (expand_statement
+    (postfix_atom
+      (identifier)
+      (subscript_argument
+        (identifier)))
+    (colon_eq)
+    (postfix_atom
+      (identifier))
+    (expand_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier)))))))
+    (expand_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier)
+                (subscript_run)))))))
+    (expand_to_clause
+      (type_description
+        (postfix_atom
+          (identifier))
+        (paren_group
+          (postfix_atom
+            (identifier)
+            (superscript_argument
+              (superscript_run)))))))
+  (estimate_statement
+    (paren_targets
+      (phrase_atom
+        (identifier)
+        (identifier))
+      (phrase_atom
+        (identifier)))
+    (phrase
+      (phrase_atom
+        (identifier)))
+    (phrase
+      (phrase_atom
+        (identifier))
+      (phrase_atom
+        (identifier)))
+    (phrase
+      (phrase_atom
+        (identifier))))
+  (compare_statement
+    (phrase
+      (phrase_atom
+        (identifier)
+        (identifier)))
+    (phrase
+      (phrase_atom
+        (identifier))
+      (phrase_atom
+        (identifier)))))
+
+==================
+relaxed statement bodies
+==================
+
+units atomic
+
+estimate gap from Δ by eyeball
+
+compare H_eff spectrum with exact
+
+---
+
+(source_file
+  (units_statement
+    (postfix_atom
+      (identifier)))
+  (estimate_statement
+    (phrase
+      (phrase_atom
+        (identifier)))
+    (phrase
+      (phrase_atom
+        (identifier)))
+    (phrase
+      (phrase_atom
+        (identifier))))
+  (compare_statement
+    (phrase
+      (phrase_atom
+        (identifier)
+        (identifier))
+      (phrase_atom
+        (identifier)))
+    (phrase
+      (phrase_atom
+        (identifier)))))
+
+==================
+empty statement bodies
+==================
+
+claim
+
+define A ≔
+
+compare
+
+---
+
+(source_file
+  (claim_statement)
+  (define_statement
+    (define_lhs
+      (postfix_atom
+        (identifier)))
+    (colon_eq))
+  (compare_statement))

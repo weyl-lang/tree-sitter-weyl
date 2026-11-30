@@ -1,0 +1,125 @@
+==================
+Unicode, ASCII fallbacks, comments and literals
+==================
+
+-- A comment with 汉字
+given  J : positive integer                  -- integer J
+define A_v := \prod_{l \ni v} σ^x_l for v \in vertices(Λ)
+define x ≔ 10⁻³
+define w ≔ 3.9
+define s ≔ "a string"
+claim  [A_v, B_p]_+ = 0
+
+---
+
+(source_file
+  (comment)
+  (given_statement
+    (postfix_atom
+      (identifier))
+    (type_description
+      (postfix_atom
+        (identifier))
+      (postfix_atom
+        (identifier))))
+  (comment)
+  (define_statement
+    (define_lhs
+      (postfix_atom
+        (identifier)
+        (subscript_argument
+          (identifier))))
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (aggregate_expression
+              (prod_operator)
+              (subscript_argument
+                (brace_group
+                  (postfix_atom
+                    (identifier))
+                  (contains_operator)
+                  (postfix_atom
+                    (identifier))))
+              (claim_term
+                (claim_factor
+                  (operand_atom
+                    (postfix_atom
+                      (identifier)
+                      (superscript_argument
+                        (identifier))
+                      (subscript_argument
+                        (identifier)))))))))))
+    (for_clause
+      (binder
+        (postfix_atom
+          (identifier))
+        (elem_of_operator)
+        (operand
+          (operand_atom
+            (postfix_atom
+              (identifier))
+            (paren_expr
+              (postfix_atom
+                (identifier))))))))
+  (define_statement
+    (define_lhs
+      (postfix_atom
+        (identifier)))
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (number)
+                (superscript_argument
+                  (superscript_run)))))))))
+  (define_statement
+    (define_lhs
+      (postfix_atom
+        (identifier)))
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (number))))))))
+  (define_statement
+    (define_lhs
+      (postfix_atom
+        (identifier)))
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (string_literal)))))))
+  (claim_statement
+    (claim_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (comm_expr
+                (postfix_atom
+                  (identifier)
+                  (subscript_argument
+                    (identifier)))
+                (postfix_atom
+                  (identifier)
+                  (subscript_argument
+                    (identifier))))))))
+      (claim_predicate
+        (claim_expression
+          (claim_term
+            (claim_factor
+              (operand_atom
+                (postfix_atom
+                  (number))))))))))

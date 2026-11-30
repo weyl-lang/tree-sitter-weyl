@@ -1,0 +1,46 @@
+{
+  "grammars": [
+    {
+      "name": "weyl",
+      "camelcase": "Weyl",
+      "title": "Weyl",
+      "scope": "source.weyl",
+      "path": ".",
+      "file-types": [
+        "weyl"
+      ],
+      "highlights": [
+        "queries/highlights.scm"
+      ],
+      "tags": [
+        "queries/tags.scm"
+      ],
+      "locals": [
+        "queries/locals.scm"
+      ],
+      "injection-regex": "^weyl$",
+      "class-name": "TreeSitterWeyl"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Weyl grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Weyl contributors"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/weyl-lang/tree-sitter-weyl"
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": true,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": true
+  }
+}
