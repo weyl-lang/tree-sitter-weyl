@@ -15,10 +15,13 @@
  *   - another newline (a blank line), or
  *   - one of the twelve statement-leading keywords in the first column, or
  *   - a comment in the first column, or
+ *   - a bare definition `name ≔` (or `name :=`) in the first column, or
  *   - end of file.
  *
  * Inside an indented `theorem` body a keyword therefore does not end the
- * enclosing statement; a dedented keyword or a blank line does.
+ * enclosing statement; a dedented keyword or a blank line does, as
+ * `THEOREM_END`.  The rules depend only on the text ahead and the parser's
+ * valid symbols, so the scanner keeps no state.
  *
  * The construction heads (`stack`, `couple`, `gauge`, `condense`, `boundary`,
  * `dual`, `integrate`, `paramagnet`) are contextual, exactly as in the
@@ -43,12 +46,9 @@ enum TokenType {
   WITH_KEYWORD,
   SECTOR_KEYWORD,
   THEOREM_HEAD,
+  BARE_DEFINE_HEAD,
   TOKEN_COUNT,
 };
-
-typedef struct {
-  int indent;
-} Scanner;
 
 static const char *const STATEMENT_KEYWORDS[] = {
   "model", "units", "given", "define", "claim", "check",
@@ -173,35 +173,79 @@ static bool is_statement_keyword(const char *word) {
   return false;
 }
 
-/* Skip spaces, newlines and comments as token-excluded trivia and return the
- * number of newlines crossed.  Used before reading a contextual word so that a
- * clause or construction on a continuation line is still recognised. */
-static int skip_leading_trivia(TSLexer *lexer) {
-  int newlines = 0;
+/* What `skip_leading_trivia` crossed before the next token. */
+typedef struct {
+  int newlines;    /* line breaks crossed */
+  bool blank;      /* one of the crossed lines was empty */
+  bool comment;    /* stopped in front of a `--` comment */
+  int32_t column;  /* column of the stop */
+} Trivia;
+
+/* Skip spaces, newlines and comments as token-excluded trivia.  Used before
+ * reading a contextual word so that a clause or construction on a continuation
+ * line is still recognised.  With `stop_at_comment` a comment is left to the
+ * internal lexer (so it stays in the tree): the scanner stops with only its
+ * first `-` consumed, as a non-skipped character after the last `mark_end`.
+ * `mark_end` is set at every line start, so a statement break the caller emits
+ * is a zero-width token there. */
+static Trivia skip_leading_trivia(TSLexer *lexer, bool stop_at_comment) {
+  Trivia t = {0, false, false, 0};
+  bool line_empty = false;
   for (;;) {
     int32_t c = lexer->lookahead;
+    t.column = (int32_t)lexer->get_column(lexer);
     if (is_space(c)) {
       lexer->advance(lexer, true);
       continue;
     }
     if (is_newline(c)) {
-      newlines++;
-      lexer->advance(lexer, true);
+      if (t.newlines > 0 && line_empty) t.blank = true;
+      t.newlines++;
+      line_empty = true;
+      consume_newline(lexer);
+      lexer->mark_end(lexer);
       continue;
     }
     if (c == '-') {
-      lexer->advance(lexer, true);
-      if (lexer->lookahead == '-') {
-        lexer->advance(lexer, true);
-        while (lexer->lookahead != 0 && !is_newline(lexer->lookahead)) {
-          lexer->advance(lexer, true);
-        }
-        continue;
+      lexer->advance(lexer, !stop_at_comment);
+      if (lexer->lookahead != '-') return t;
+      if (stop_at_comment) {
+        t.comment = true;
+        return t;
       }
-      return newlines;
+      line_empty = false;
+      while (lexer->lookahead != 0 && !is_newline(lexer->lookahead)) {
+        lexer->advance(lexer, true);
+      }
+      continue;
     }
-    return newlines;
+    return t;
   }
+}
+
+/* Emit a statement break whose zero-width extent the caller marked at the
+ * start of the line.  Inside a theorem every break closes it: an indented body
+ * never breaks, so a break there is a blank line, end of input or a dedented
+ * statement start. */
+static bool emit_break(TSLexer *lexer, const bool *valid_symbols) {
+  if (valid_symbols[THEOREM_END]) {
+    lexer->result_symbol = THEOREM_END;
+    return true;
+  }
+  if (!valid_symbols[STATEMENT_SEPARATOR]) return false;
+  lexer->result_symbol = STATEMENT_SEPARATOR;
+  return true;
+}
+
+static bool is_contextual_word(const char *word, int len) {
+  static const char *const WORDS[] = {
+    "with", "in", "stack", "couple", "gauge", "condense",
+    "boundary", "dual", "integrate", "paramagnet",
+  };
+  for (size_t i = 0; i < sizeof(WORDS) / sizeof(WORDS[0]); i++) {
+    if (word_equals(word, len, WORDS[i])) return true;
+  }
+  return false;
 }
 
 /* A theorem name: an identifier-like run immediately followed (after spaces)
@@ -224,6 +268,8 @@ static bool scan_theorem_head(TSLexer *lexer) {
   lexer->mark_end(lexer);
   while (is_space(lexer->lookahead)) lexer->advance(lexer, false);
   if (lexer->lookahead != ':') return false;
+  lexer->advance(lexer, false);
+  if (lexer->lookahead == '=') return false; /* `x := …` is a definition */
   lexer->result_symbol = THEOREM_HEAD;
   return true;
 }
@@ -265,21 +311,67 @@ static bool line_has_bi_arrow(TSLexer *lexer) {
 }
 
 /*
- * Recognise one of the contextual construction heads or the `with` clause
- * keyword, and emit it only when its follower makes the phrase well-formed.
+ * The line-sensitive scanner.  Every newline the external scanner sees passes
+ * through here, so the statement-break rules of the header comment are decided
+ * in one place, together with the bare-definition head and the contextual
+ * words (construction heads, `with`, `in the sector`), each emitted only when
+ * its follower makes the phrase well-formed.
  */
-static bool scan_construction_head(TSLexer *lexer, const bool *valid_symbols) {
-  int newlines = skip_leading_trivia(lexer);
-  if (!is_ascii_alpha(lexer->lookahead)) return false;
+static bool scan_line(TSLexer *lexer, const bool *valid_symbols) {
+  bool breaks = valid_symbols[STATEMENT_SEPARATOR] || valid_symbols[THEOREM_END];
+  Trivia trivia = skip_leading_trivia(lexer, breaks);
+  int newlines = trivia.newlines;
+  /* The first column of a fresh line, where a statement may end. */
+  bool at_break = breaks && newlines > 0 && trivia.column == 0;
+  if (breaks && newlines > 0 &&
+      (lexer->lookahead == 0 || trivia.blank || (trivia.comment && trivia.column == 0))) {
+    return emit_break(lexer, valid_symbols);
+  }
+  if (trivia.comment) return false;
+  if (!(is_ascii_alpha(lexer->lookahead) || lexer->lookahead >= 0x80)) return false;
+  if (lexer->lookahead == 0x2254) return false; /* `≔` with no name before it */
 
   char word[16];
-  int len = read_word(lexer, word, sizeof(word));
-  if (len == 0 || (size_t)len >= sizeof(word)) return false;
-  if (is_identifier_continue(lexer->lookahead)) return false;
+  int len = 0;
+  while (is_identifier_continue(lexer->lookahead) && lexer->lookahead != 0x2254) {
+    if (len + 1 < (int)sizeof(word))
+      word[len] = lexer->lookahead < 0x80 ? (char)lexer->lookahead : '?';
+    len++;
+    lexer->advance(lexer, false);
+  }
+  word[len < (int)sizeof(word) ? len : (int)sizeof(word) - 1] = 0;
+  bool fits = len > 0 && (size_t)len < sizeof(word);
+  if (at_break && fits && is_statement_keyword(word)) {
+    return emit_break(lexer, valid_symbols);
+  }
+
+  /* A head token ends with its word; at a break the end stays at the line
+   * start until the line is known not to open a bare definition. */
+  bool contextual = fits && is_contextual_word(word, len);
+  if (!at_break || contextual) lexer->mark_end(lexer);
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, false);
+  bool defines = lexer->lookahead == 0x2254;
+  if (lexer->lookahead == ':') {
+    lexer->advance(lexer, false);
+    if (lexer->lookahead != '=') return false;
+    defines = true;
+  }
+  if (defines) {
+    /* `name ≔` opens a statement in the first column and only there: an
+     * indented `y ≔ 2` continues the line above. */
+    if (trivia.column != 0) return false;
+    if (at_break && !contextual) return emit_break(lexer, valid_symbols);
+    /* `gauge ≔ …` right after a theorem body: the end is already past the
+     * line start, so the break cannot be emitted; leave it to recovery. */
+    if (at_break && valid_symbols[THEOREM_END]) return false;
+    if (!valid_symbols[BARE_DEFINE_HEAD]) return false;
+    lexer->result_symbol = BARE_DEFINE_HEAD;
+    return true;
+  }
+  if (!contextual) return false;
 
   if (word_equals(word, len, "with")) {
     if (!valid_symbols[WITH_KEYWORD]) return false;
-    lexer->mark_end(lexer);
     /* On a fresh line `with` opens the clause, exactly as in the reference
      * parser; on the same line it does so only for a `↔` mapping. */
     if (newlines == 0 && !line_has_bi_arrow(lexer)) return false;
@@ -289,7 +381,6 @@ static bool scan_construction_head(TSLexer *lexer, const bool *valid_symbols) {
 
   if (word_equals(word, len, "in")) {
     if (!valid_symbols[SECTOR_KEYWORD]) return false;
-    lexer->mark_end(lexer);
     skip_trivia(lexer);
     if (!is_ascii_alpha(lexer->lookahead)) return false;
     char next[16];
@@ -305,7 +396,7 @@ static bool scan_construction_head(TSLexer *lexer, const bool *valid_symbols) {
   }
 
   /* A head after a blank line cannot continue the previous statement. */
-  if (newlines >= 2) return false;
+  if (trivia.blank) return false;
 
   enum TokenType type;
   if (word_equals(word, len, "stack")) type = STACK_KEYWORD;
@@ -320,7 +411,6 @@ static bool scan_construction_head(TSLexer *lexer, const bool *valid_symbols) {
 
   if (!valid_symbols[type]) return false;
 
-  lexer->mark_end(lexer);
 
   skip_trivia(lexer);
 
@@ -364,96 +454,28 @@ static bool scan_construction_head(TSLexer *lexer, const bool *valid_symbols) {
   return true;
 }
 
-/*
- * Decide whether the newline under the cursor begins a new statement.  The
- * token covers the newline itself; the indentation of the following line is
- * left to the ordinary whitespace extras.
- */
-static bool scan_statement_separator(Scanner *scanner, TSLexer *lexer,
-                                     const bool *valid_symbols) {
-  if (!is_newline(lexer->lookahead)) return false;
+/* The scanner is stateless: every decision is made from the text ahead and
+ * the parser's valid symbols, so there is nothing to serialise. */
+void *tree_sitter_weyl_external_scanner_create(void) { return NULL; }
 
-  consume_newline(lexer);
-  lexer->mark_end(lexer);
-
-  int next_indent = 0;
-  while (is_space(lexer->lookahead)) {
-    next_indent++;
-    lexer->advance(lexer, true);
-  }
-
-  bool dedent = next_indent == 0 && scanner->indent > 0;
-  scanner->indent = next_indent;
-
-  if (lexer->lookahead == 0) {
-    if (dedent && valid_symbols[THEOREM_END]) {
-      lexer->result_symbol = THEOREM_END;
-      return true;
-    }
-    lexer->result_symbol = STATEMENT_SEPARATOR;
-    return true;
-  }
-
-  if (is_newline(lexer->lookahead)) {
-    if (scanner->indent > 0 && valid_symbols[THEOREM_END]) {
-      lexer->result_symbol = THEOREM_END;
-      return true;
-    }
-    lexer->result_symbol = STATEMENT_SEPARATOR;
-    return true;
-  }
-
-  if (next_indent > 0) return false;  /* indented continuation */
-
-  if (dedent && valid_symbols[THEOREM_END]) {
-    lexer->result_symbol = THEOREM_END;
-    return true;
-  }
-
-  if (lexer->lookahead == '-') {
-    lexer->advance(lexer, true);
-    if (lexer->lookahead == '-') {
-      lexer->result_symbol = STATEMENT_SEPARATOR;
-      return true;
-    }
-    return false;
-  }
-
-  if (!is_ascii_alpha(lexer->lookahead)) return false;
-
-  char word[16];
-  int len = read_word(lexer, word, sizeof(word));
-  if (is_identifier_continue(lexer->lookahead)) return false;
-  if ((size_t)len >= sizeof(word)) return false;
-  if (!is_statement_keyword(word)) return false;
-  lexer->result_symbol = STATEMENT_SEPARATOR;
-  return true;
-}
-
-void *tree_sitter_weyl_external_scanner_create(void) {
-  Scanner *scanner = calloc(1, sizeof(Scanner));
-  return scanner;
-}
-
-void tree_sitter_weyl_external_scanner_destroy(void *payload) {
-  free(payload);
-}
+void tree_sitter_weyl_external_scanner_destroy(void *payload) { (void)payload; }
 
 unsigned tree_sitter_weyl_external_scanner_serialize(void *payload, char *buffer) {
-  Scanner *scanner = payload;
-  buffer[0] = (char)(scanner->indent & 0xff);
-  return 1;
+  (void)payload;
+  (void)buffer;
+  return 0;
 }
 
 void tree_sitter_weyl_external_scanner_deserialize(void *payload, const char *buffer,
                                                   unsigned length) {
-  Scanner *scanner = payload;
-  scanner->indent = length > 0 ? (unsigned char)buffer[0] : 0;
+  (void)payload;
+  (void)buffer;
+  (void)length;
 }
 
 bool tree_sitter_weyl_external_scanner_scan(void *payload, TSLexer *lexer,
                                             const bool *valid_symbols) {
-  Scanner *scanner = payload;
+  (void)payload;
 
   /* Every token valid means the parser is recovering from an error; a
    * speculative title or head would swallow the line. */
@@ -471,30 +493,17 @@ bool tree_sitter_weyl_external_scanner_scan(void *payload, TSLexer *lexer,
   /*
    * A scanner that consumes a word and then declines must not be followed by
    * another scanner: the lexer is only rewound after this whole call returns.
+   * A theorem name never follows a line break, so a newline always goes to
+   * `scan_line`, which decides whether the statement (or theorem) ends.
    */
-  if (valid_symbols[THEOREM_HEAD]) return scan_theorem_head(lexer);
+  if (valid_symbols[THEOREM_HEAD] && !is_newline(lexer->lookahead)) {
+    return scan_theorem_head(lexer);
+  }
 
   if (valid_symbols[MODEL_TITLE]) {
     if (scan_model_title(lexer)) return true;
-    if ((valid_symbols[STATEMENT_SEPARATOR] || valid_symbols[THEOREM_END]) &&
-        is_newline(lexer->lookahead) &&
-        scan_statement_separator(scanner, lexer, valid_symbols)) {
-      return true;
-    }
-    return false;
+    return is_newline(lexer->lookahead) && scan_line(lexer, valid_symbols);
   }
 
-  if (valid_symbols[STACK_KEYWORD] || valid_symbols[COUPLE_KEYWORD] ||
-      valid_symbols[GAUGE_KEYWORD] || valid_symbols[CONDENSE_KEYWORD] ||
-      valid_symbols[BOUNDARY_KEYWORD] || valid_symbols[DUAL_KEYWORD] ||
-      valid_symbols[INTEGRATE_KEYWORD] || valid_symbols[PARAMAGNET_KEYWORD] ||
-      valid_symbols[WITH_KEYWORD] || valid_symbols[SECTOR_KEYWORD]) {
-    return scan_construction_head(lexer, valid_symbols);
-  }
-
-  if (valid_symbols[STATEMENT_SEPARATOR] || valid_symbols[THEOREM_END]) {
-    return scan_statement_separator(scanner, lexer, valid_symbols);
-  }
-
-  return false;
+  return scan_line(lexer, valid_symbols);
 }

@@ -123,3 +123,172 @@ claim  [A_v, B_p]_+ = 0
               (operand_atom
                 (postfix_atom
                   (number))))))))))
+
+==================
+bare definitions and contextual names
+==================
+
+model Bare definitions
+ω ≔ generator 1
+alpha := 2
+gauge := alpha
+claim ω ~ ω
+claim D(ℤ₂) ≁_LU D^ω(ℤ₂)
+
+---
+
+(source_file
+  (model_statement
+    (model_title))
+  (bare_define_statement
+    (bare_define_head)
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))))
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (number))))))))
+  (bare_define_statement
+    (bare_define_head)
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (number))))))))
+  (bare_define_statement
+    (bare_define_head)
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))))))))
+  (claim_statement
+    (claim_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))))))
+      (claim_predicate
+        (cohomologous_operator)
+        (claim_expression
+          (claim_term
+            (claim_factor
+              (operand_atom
+                (postfix_atom
+                  (identifier)))))))))
+  (claim_statement
+    (claim_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))
+              (paren_expr
+                (postfix_atom
+                  (identifier)
+                  (subscript_run)))))))
+      (claim_predicate
+        (not_similar_operator)
+        (subscript_argument
+          (identifier))
+        (claim_expression
+          (claim_term
+            (claim_factor
+              (operand_atom
+                (postfix_atom
+                  (identifier)
+                  (superscript_argument
+                    (identifier)))
+                (paren_expr
+                  (postfix_atom
+                    (identifier)
+                    (subscript_run)))))))))))
+
+==================
+bare definitions start only in the first column
+==================
+
+define A ≔ x
+  y ≔ 2
+-- a comment ends the statement
+α := 2
+claim a = b
+gauge ≔ 1
+
+---
+
+(source_file
+  (define_statement
+    (define_lhs
+      (postfix_atom
+        (identifier)))
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))))
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))))))
+      (colon_eq)
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (number))))))))
+  (comment)
+  (bare_define_statement
+    (bare_define_head)
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (number))))))))
+  (claim_statement
+    (claim_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))))))
+      (claim_predicate
+        (claim_expression
+          (claim_term
+            (claim_factor
+              (operand_atom
+                (postfix_atom
+                  (identifier)))))))))
+  (bare_define_statement
+    (bare_define_head)
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (number)))))))))

@@ -43,11 +43,6 @@ const RESERVED_WORDS = [
   'require', 'expand', 'solve', 'estimate', 'compare', 'theorem',
 ];
 
-function charClassExcept(baseSource, excluded) {
-  if (excluded.length === 0) return baseSource;
-  return baseSource.replace('_Σ∏', `_Σ∏${excluded}`);
-}
-
 function escapeLiteral(text) {
   return text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
@@ -76,15 +71,22 @@ function trieComplement(node, isRoot) {
     alternatives.push(escapeLiteral(ch) + trieComplement(child, false));
   }
 
-  const classSource = isRoot ? IDENT_START.source : IDENT_CONTINUE.source;
-  const excluded = charClassExcept(classSource, childChars);
-  alternatives.push(excluded + IDENT_CONTINUE.source + '*');
+  const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' + (isRoot ? '' : '0123456789');
+  const excluded = '[' + [...alphabet].filter(ch => !childChars.includes(ch)).join('') + ']';
+  alternatives.push(excluded + '[A-Za-z0-9]*');
 
   return `(?:${alternatives.join('|')})`;
 }
 
 const RESERVED_TRIE = buildTrie(RESERVED_WORDS);
-const IDENTIFIER = new RegExp(trieComplement(RESERVED_TRIE, true), 'u');
+// Factor Unicode suffixes out of the reserved-word trie. Repeating Unicode
+// character classes at every trie branch needlessly multiplies lexer states.
+const NONASCII_START = IDENT_START.source.replace('_Σ∏', '_Σ∏A-Za-z');
+const NONASCII_CONTINUE = IDENT_CONTINUE.source.replace('_Σ∏', '_Σ∏A-Za-z0-9');
+const IDENTIFIER = new RegExp(
+  `(?:${NONASCII_START}${IDENT_CONTINUE.source}*|` +
+  `[A-Za-z][A-Za-z0-9]*${NONASCII_CONTINUE}${IDENT_CONTINUE.source}*|` +
+  trieComplement(RESERVED_TRIE, true) + ')', 'u');
 
 const PREC = {
   juxtaposition: 6,
@@ -128,12 +130,10 @@ module.exports = grammar({
     $.sector_keyword,
     // A theorem name is an atom immediately followed by `:`.
     $.theorem_head,
+    $.bare_define_head,
   ],
 
-  conflicts: $ => [
-    [$.theorem_statement],
-    [$.braket_expr],
-  ],
+  conflicts: $ => [],
 
   rules: {
     // =======================================================================
@@ -150,6 +150,7 @@ module.exports = grammar({
       $.units_statement,
       $.given_statement,
       $.define_statement,
+      $.bare_define_statement,
       $.claim_statement,
       $.check_statement,
       $.require_statement,
@@ -234,10 +235,18 @@ module.exports = grammar({
       optional($.for_clause),
     )),
 
-    define_lhs: $ => seq(
+    // Bare definition without the leading `define` keyword, e.g. `ω ≔ generator 1 of H³(ℤ₂, U(1))`.
+    bare_define_statement: $ => prec.right(seq(
+      field('name', $.bare_define_head),
+      $.colon_eq,
+      optional(field('body', $.define_body)),
+      optional($.for_clause),
+    )),
+
+    define_lhs: $ => commaSep1(seq(
       field('name', $._name),
       optional(field('parameters', $.paren_group)),
-    ),
+    )),
 
     // `define A_v ≔ ∏_{l ∋ v} σˣ_l for v ∈ vertices(Λ)`
     // The binder domain is a construction operand, not a full expression: a
@@ -283,7 +292,12 @@ module.exports = grammar({
       seq(field('relation', $._claim_relation), field('rhs', $.claim_expression)),
     )),
 
-    _claim_relation: $ => choice('=', $.approx_operator),
+    _claim_relation: $ => choice(
+      '=',
+      $.approx_operator,
+      $.cohomologous_operator,
+      seq($.not_similar_operator, optional($.subscript_argument)),
+    ),
 
     condense_clause: $ => prec.right(seq(
       'condenses',
@@ -472,11 +486,11 @@ module.exports = grammar({
     // Theorems
     // =======================================================================
 
-    theorem_statement: $ => seq(
+    theorem_statement: $ => prec.right(seq(
       'theorem',
       repeat($.theorem_item),
       optional($._theorem_end),
-    ),
+    )),
 
     // `theorem ssb_boundary:`
     theorem_name: $ => prec.right(2, seq(
@@ -580,6 +594,7 @@ module.exports = grammar({
       '*',
       '·',
       '\\cdot',
+      $.cross_operator,
       $.tensor_operator,
       $.box_times_operator,
       $.act_operator,
@@ -801,26 +816,25 @@ module.exports = grammar({
       choice(']', $._rbracket_plus),
     ),
 
-    braket_expr: $ => choice(
-      // ⟨bra| operator |ket⟩; the closing bracket is optional because `⟨φ|`
-      // is a complete bra.
-      seq(
-        '⟨',
-        optional($._expression),
-        '|',
-        optional(seq(
-          $._expression,
-          optional(seq('|', optional($._expression))),
-        )),
-        optional('⟩'),
-      ),
-      // ⟨state⟩
-      seq('⟨', optional($._expression), '⟩'),
-      // |ket⟩
-      seq('|', optional($._expression), '⟩'),
-      // |x| — absolute value / norm
-      seq('|', $._expression, '|'),
-    ),
+    // Bars delimit bra/ket operands. Nested brakets remain available in
+    // parentheses instead of competing with the enclosing closing bar.
+    _braket_body: $ => repeat1(choice(
+      $.postfix_atom,
+      alias($.paren_group, $.paren_expr),
+      alias($.bracket_group, $.comm_expr),
+      alias($.brace_group, $.set_literal),
+      $._additive_operator, $._multiplicative_operator,
+      prec.right(seq(choice($.sum_operator, $.prod_operator), optional($._big_operator_index))),
+    )),
+
+    braket_expr: $ => prec.right(choice(
+      seq('⟨', optional($._braket_body), '|',
+        optional(seq($._braket_body, optional(seq('|', optional($._braket_body))))),
+        optional('⟩')),
+      seq('⟨', optional($._braket_body), '⟩'),
+      seq('|', optional($._braket_body), '⟩'),
+      seq('|', $._braket_body, '|'),
+    )),
 
     // Delimited groups in prose, type descriptions and script indices.
     paren_group: $ => seq('(', repeat($._type_element), ')'),
@@ -840,11 +854,14 @@ module.exports = grammar({
     // Punctuation that an expression cannot consume.
     _punctuation: $ => choice(
       ',',
+      ';',
       ':',
       '.',
       '=',
       $.colon_eq,
       $.approx_operator,
+      $.cohomologous_operator,
+      $.not_similar_operator,
       $.mapsto_operator,
       $.bi_arrow_operator,
       $.arrow_operator,
@@ -868,6 +885,7 @@ module.exports = grammar({
       '*',
       '·',
       '\\cdot',
+      $.cross_operator,
       $.direct_sum_operator,
       $.tensor_operator,
       $.box_times_operator,
@@ -916,6 +934,12 @@ module.exports = grammar({
     mapsto_operator: $ => choice('↦', '|->', '\\mapsto'),
 
     approx_operator: $ => choice('≈', '~=', '\\approx'),
+
+    cohomologous_operator: $ => '~',
+
+    not_similar_operator: $ => '≁',
+
+    cross_operator: $ => choice('×', '\\times'),
 
     le_operator: $ => choice('≤', '<=', '\\le', '\\leq'),
 

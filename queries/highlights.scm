@@ -80,6 +80,9 @@
   (arrow_operator)
   (mapsto_operator)
   (approx_operator)
+  (cohomologous_operator)
+  (not_similar_operator)
+  (cross_operator)
   (le_operator)
   (ge_operator)
   (double_pipe)
@@ -167,6 +170,7 @@
 ; Names, indices and parameters
 
 (theorem_head) @function
+(bare_define_head) @variable
 (identifier) @variable
 
 (superscript_run) @attribute

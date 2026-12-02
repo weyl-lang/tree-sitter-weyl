@@ -255,3 +255,97 @@ given  G : finite group
         (identifier))
       (postfix_atom
         (identifier)))))
+
+==================
+a dedented statement closes a theorem body
+==================
+
+theorem t :
+  claim a = b
+  define y ≔ 1
+claim c = d
+theorem u :
+  claim a = b
+x ≔ 1
+
+---
+
+(source_file
+  (theorem_statement
+    (theorem_item
+      (theorem_name
+        (theorem_head)))
+    (theorem_item
+      (claim_statement
+        (claim_clause
+          (claim_expression
+            (claim_term
+              (claim_factor
+                (operand_atom
+                  (postfix_atom
+                    (identifier))))))
+          (claim_predicate
+            (claim_expression
+              (claim_term
+                (claim_factor
+                  (operand_atom
+                    (postfix_atom
+                      (identifier))))))))))
+    (theorem_item
+      (define_statement
+        (define_lhs
+          (postfix_atom
+            (identifier)))
+        (colon_eq)
+        (define_body
+          (claim_expression
+            (claim_term
+              (claim_factor
+                (operand_atom
+                  (postfix_atom
+                    (number))))))))))
+  (claim_statement
+    (claim_clause
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (identifier))))))
+      (claim_predicate
+        (claim_expression
+          (claim_term
+            (claim_factor
+              (operand_atom
+                (postfix_atom
+                  (identifier)))))))))
+  (theorem_statement
+    (theorem_item
+      (theorem_name
+        (theorem_head)))
+    (theorem_item
+      (claim_statement
+        (claim_clause
+          (claim_expression
+            (claim_term
+              (claim_factor
+                (operand_atom
+                  (postfix_atom
+                    (identifier))))))
+          (claim_predicate
+            (claim_expression
+              (claim_term
+                (claim_factor
+                  (operand_atom
+                    (postfix_atom
+                      (identifier)))))))))))
+  (bare_define_statement
+    (bare_define_head)
+    (colon_eq)
+    (define_body
+      (claim_expression
+        (claim_term
+          (claim_factor
+            (operand_atom
+              (postfix_atom
+                (number)))))))))

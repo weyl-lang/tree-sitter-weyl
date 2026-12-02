@@ -179,11 +179,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -212,6 +220,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -265,6 +277,46 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "bare_define_statement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "define_body",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "bare_define_head",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "colon_eq",
+          "named": true
+        },
+        {
+          "type": "for_clause",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -373,11 +425,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -406,6 +466,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -476,11 +540,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -509,6 +581,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -547,15 +623,11 @@
       "required": false,
       "types": [
         {
-          "type": "additive_expression",
+          "type": "act_operator",
           "named": true
         },
         {
-          "type": "boundary_expression",
-          "named": true
-        },
-        {
-          "type": "braket_expr",
+          "type": "box_times_operator",
           "named": true
         },
         {
@@ -563,31 +635,11 @@
           "named": true
         },
         {
-          "type": "condense_expression",
+          "type": "cross_operator",
           "named": true
         },
         {
-          "type": "couple_expression",
-          "named": true
-        },
-        {
-          "type": "dual_expression",
-          "named": true
-        },
-        {
-          "type": "gauge_expression",
-          "named": true
-        },
-        {
-          "type": "integrate_expression",
-          "named": true
-        },
-        {
-          "type": "multiplicative_expression",
-          "named": true
-        },
-        {
-          "type": "paramagnet_expression",
+          "type": "direct_sum_operator",
           "named": true
         },
         {
@@ -599,11 +651,7 @@
           "named": true
         },
         {
-          "type": "prefix_expression",
-          "named": true
-        },
-        {
-          "type": "prod_expression",
+          "type": "prod_operator",
           "named": true
         },
         {
@@ -611,15 +659,19 @@
           "named": true
         },
         {
-          "type": "stack_expression",
+          "type": "subscript_argument",
           "named": true
         },
         {
-          "type": "string_literal",
+          "type": "subscript_run",
           "named": true
         },
         {
-          "type": "sum_expression",
+          "type": "sum_operator",
+          "named": true
+        },
+        {
+          "type": "tensor_operator",
           "named": true
         }
       ]
@@ -756,7 +808,7 @@
     "named": true,
     "fields": {
       "relation": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -765,6 +817,18 @@
           },
           {
             "type": "approx_operator",
+            "named": true
+          },
+          {
+            "type": "cohomologous_operator",
+            "named": true
+          },
+          {
+            "type": "not_similar_operator",
+            "named": true
+          },
+          {
+            "type": "subscript_argument",
             "named": true
           }
         ]
@@ -834,6 +898,10 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
@@ -864,6 +932,10 @@
         {
           "type": "not_elem_of_operator",
           "named": true
+        },
+        {
+          "type": "not_similar_operator",
+          "named": true
         }
       ]
     }
@@ -889,6 +961,10 @@
           "named": true
         },
         {
+          "type": "cross_operator",
+          "named": true
+        },
+        {
           "type": "tensor_operator",
           "named": true
         }
@@ -909,7 +985,23 @@
       "required": false,
       "types": [
         {
+          "type": "act_operator",
+          "named": true
+        },
+        {
           "type": "additive_expression",
+          "named": true
+        },
+        {
+          "type": "approx_operator",
+          "named": true
+        },
+        {
+          "type": "arrow_operator",
+          "named": true
+        },
+        {
+          "type": "bi_arrow_operator",
           "named": true
         },
         {
@@ -917,7 +1009,27 @@
           "named": true
         },
         {
+          "type": "box_times_operator",
+          "named": true
+        },
+        {
+          "type": "brace_group",
+          "named": true
+        },
+        {
+          "type": "bracket_group",
+          "named": true
+        },
+        {
           "type": "braket_expr",
+          "named": true
+        },
+        {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
+          "type": "colon_eq",
           "named": true
         },
         {
@@ -929,7 +1041,23 @@
           "named": true
         },
         {
+          "type": "contains_operator",
+          "named": true
+        },
+        {
           "type": "couple_expression",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
+          "named": true
+        },
+        {
+          "type": "direct_sum_operator",
+          "named": true
+        },
+        {
+          "type": "double_pipe",
           "named": true
         },
         {
@@ -937,7 +1065,15 @@
           "named": true
         },
         {
+          "type": "elem_of_operator",
+          "named": true
+        },
+        {
           "type": "gauge_expression",
+          "named": true
+        },
+        {
+          "type": "ge_operator",
           "named": true
         },
         {
@@ -945,7 +1081,23 @@
           "named": true
         },
         {
+          "type": "le_operator",
+          "named": true
+        },
+        {
+          "type": "mapsto_operator",
+          "named": true
+        },
+        {
           "type": "multiplicative_expression",
+          "named": true
+        },
+        {
+          "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -954,6 +1106,10 @@
         },
         {
           "type": "paren_expr",
+          "named": true
+        },
+        {
+          "type": "paren_group",
           "named": true
         },
         {
@@ -966,6 +1122,10 @@
         },
         {
           "type": "prod_expression",
+          "named": true
+        },
+        {
+          "type": "prod_operator",
           "named": true
         },
         {
@@ -982,6 +1142,14 @@
         },
         {
           "type": "sum_expression",
+          "named": true
+        },
+        {
+          "type": "sum_operator",
+          "named": true
+        },
+        {
+          "type": "tensor_operator",
           "named": true
         }
       ]
@@ -1110,6 +1278,11 @@
     }
   },
   {
+    "type": "cross_operator",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "define_body",
     "named": true,
     "fields": {},
@@ -1131,6 +1304,10 @@
         },
         {
           "type": "claim_expression",
+          "named": true
+        },
+        {
+          "type": "cohomologous_operator",
           "named": true
         },
         {
@@ -1164,6 +1341,10 @@
         {
           "type": "not_elem_of_operator",
           "named": true
+        },
+        {
+          "type": "not_similar_operator",
+          "named": true
         }
       ]
     }
@@ -1173,7 +1354,7 @@
     "named": true,
     "fields": {
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -1183,7 +1364,7 @@
         ]
       },
       "parameters": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -1397,11 +1578,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -1438,6 +1627,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -1672,6 +1865,10 @@
           "named": true
         },
         {
+          "type": "cross_operator",
+          "named": true
+        },
+        {
           "type": "dual_expression",
           "named": true
         },
@@ -1752,6 +1949,10 @@
           "named": true
         },
         {
+          "type": "cross_operator",
+          "named": true
+        },
+        {
           "type": "operand_atom",
           "named": true
         },
@@ -1814,6 +2015,10 @@
           "named": true
         },
         {
+          "type": "cross_operator",
+          "named": true
+        },
+        {
           "type": "operand_atom",
           "named": true
         },
@@ -1852,6 +2057,10 @@
       "required": false,
       "types": [
         {
+          "type": "act_operator",
+          "named": true
+        },
+        {
           "type": "additive_expression",
           "named": true
         },
@@ -1872,7 +2081,23 @@
           "named": true
         },
         {
+          "type": "box_times_operator",
+          "named": true
+        },
+        {
+          "type": "brace_group",
+          "named": true
+        },
+        {
+          "type": "bracket_group",
+          "named": true
+        },
+        {
           "type": "braket_expr",
+          "named": true
+        },
+        {
+          "type": "cohomologous_operator",
           "named": true
         },
         {
@@ -1893,6 +2118,14 @@
         },
         {
           "type": "couple_expression",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
+          "named": true
+        },
+        {
+          "type": "direct_sum_operator",
           "named": true
         },
         {
@@ -1936,11 +2169,19 @@
           "named": true
         },
         {
+          "type": "not_similar_operator",
+          "named": true
+        },
+        {
           "type": "paramagnet_expression",
           "named": true
         },
         {
           "type": "paren_expr",
+          "named": true
+        },
+        {
+          "type": "paren_group",
           "named": true
         },
         {
@@ -1953,6 +2194,10 @@
         },
         {
           "type": "prod_expression",
+          "named": true
+        },
+        {
+          "type": "prod_operator",
           "named": true
         },
         {
@@ -1969,6 +2214,14 @@
         },
         {
           "type": "sum_expression",
+          "named": true
+        },
+        {
+          "type": "sum_operator",
+          "named": true
+        },
+        {
+          "type": "tensor_operator",
           "named": true
         }
       ]
@@ -2015,11 +2268,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -2048,6 +2309,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -2121,11 +2386,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -2154,6 +2427,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -2247,11 +2524,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -2280,6 +2565,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -2600,7 +2889,23 @@
       "required": false,
       "types": [
         {
+          "type": "act_operator",
+          "named": true
+        },
+        {
           "type": "additive_expression",
+          "named": true
+        },
+        {
+          "type": "approx_operator",
+          "named": true
+        },
+        {
+          "type": "arrow_operator",
+          "named": true
+        },
+        {
+          "type": "bi_arrow_operator",
           "named": true
         },
         {
@@ -2608,7 +2913,27 @@
           "named": true
         },
         {
+          "type": "box_times_operator",
+          "named": true
+        },
+        {
+          "type": "brace_group",
+          "named": true
+        },
+        {
+          "type": "bracket_group",
+          "named": true
+        },
+        {
           "type": "braket_expr",
+          "named": true
+        },
+        {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
+          "type": "colon_eq",
           "named": true
         },
         {
@@ -2620,7 +2945,23 @@
           "named": true
         },
         {
+          "type": "contains_operator",
+          "named": true
+        },
+        {
           "type": "couple_expression",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
+          "named": true
+        },
+        {
+          "type": "direct_sum_operator",
+          "named": true
+        },
+        {
+          "type": "double_pipe",
           "named": true
         },
         {
@@ -2628,7 +2969,15 @@
           "named": true
         },
         {
+          "type": "elem_of_operator",
+          "named": true
+        },
+        {
           "type": "gauge_expression",
+          "named": true
+        },
+        {
+          "type": "ge_operator",
           "named": true
         },
         {
@@ -2636,7 +2985,23 @@
           "named": true
         },
         {
+          "type": "le_operator",
+          "named": true
+        },
+        {
+          "type": "mapsto_operator",
+          "named": true
+        },
+        {
           "type": "multiplicative_expression",
+          "named": true
+        },
+        {
+          "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -2645,6 +3010,10 @@
         },
         {
           "type": "paren_expr",
+          "named": true
+        },
+        {
+          "type": "paren_group",
           "named": true
         },
         {
@@ -2657,6 +3026,10 @@
         },
         {
           "type": "prod_expression",
+          "named": true
+        },
+        {
+          "type": "prod_operator",
           "named": true
         },
         {
@@ -2673,6 +3046,14 @@
         },
         {
           "type": "sum_expression",
+          "named": true
+        },
+        {
+          "type": "sum_operator",
+          "named": true
+        },
+        {
+          "type": "tensor_operator",
           "named": true
         }
       ]
@@ -2733,6 +3114,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "bare_define_statement",
+          "named": true
+        },
         {
           "type": "check_statement",
           "named": true
@@ -3098,6 +3483,10 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
@@ -3163,6 +3552,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -3303,11 +3696,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -3336,6 +3737,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -3504,11 +3909,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -3537,6 +3950,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -3611,11 +4028,19 @@
           "named": true
         },
         {
+          "type": "cohomologous_operator",
+          "named": true
+        },
+        {
           "type": "colon_eq",
           "named": true
         },
         {
           "type": "contains_operator",
+          "named": true
+        },
+        {
+          "type": "cross_operator",
           "named": true
         },
         {
@@ -3644,6 +4069,10 @@
         },
         {
           "type": "not_elem_of_operator",
+          "named": true
+        },
+        {
+          "type": "not_similar_operator",
           "named": true
         },
         {
@@ -3719,6 +4148,10 @@
   },
   {
     "type": ":=",
+    "named": false
+  },
+  {
+    "type": ";",
     "named": false
   },
   {
@@ -3822,6 +4255,10 @@
     "named": false
   },
   {
+    "type": "\\times",
+    "named": false
+  },
+  {
     "type": "\\to",
     "named": false
   },
@@ -3858,6 +4295,10 @@
     "named": false
   },
   {
+    "type": "bare_define_head",
+    "named": true
+  },
+  {
     "type": "boundary_keyword",
     "named": true
   },
@@ -3872,6 +4313,10 @@
   {
     "type": "claim",
     "named": false
+  },
+  {
+    "type": "cohomologous_operator",
+    "named": true
   },
   {
     "type": "comment",
@@ -3973,6 +4418,10 @@
   {
     "type": "modulo",
     "named": false
+  },
+  {
+    "type": "not_similar_operator",
+    "named": true
   },
   {
     "type": "number",
@@ -4092,6 +4541,10 @@
   },
   {
     "type": "·",
+    "named": false
+  },
+  {
+    "type": "×",
     "named": false
   },
   {
